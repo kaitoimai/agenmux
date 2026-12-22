@@ -27,6 +27,8 @@ in Rex is kept for later sidebars.
 | `@agenmux-hide-windows` | unset | Glob of windows to hide from the `prefix + w` picker; `''` restores the default picker |
 | `@agenmux-notifications` | `on` | Desktop notifications; `off` disables |
 | `@agenmux-debug` | unset | Trace file path for the next sidebar start; see [Troubleshooting](troubleshooting.md) |
+| `@agenmux-key-toggle` | `off` | Fork only. `on`: the main key closes the sidebar when the current window has one (instead of focusing it) |
+| `@agenmux-focus-on-open` | `on` | Fork only. `off`: opening the sidebar keeps focus on the current pane |
 
 ### Launcher keys
 
@@ -72,7 +74,7 @@ animate_text = true       # false: no row shine or pulse; spinner and blink stay
 glyphs = "rich"           # rich | plain: no braille or Nerd Font glyphs
 [behavior]
 notifications = true
-auto_update = true        # false: no background update preparation
+auto_update = false       # fork default; true installs upstream releases
 # hide_windows = "agents*" # unset: leave the window picker alone
 [tmux_management]
 enabled = true            # false: read-only sidebar

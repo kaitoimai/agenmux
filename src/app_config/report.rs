@@ -63,7 +63,7 @@ A @agenmux-* tmux option, when set, overrides the file.
 
 [behavior]
   notifications        true | false                       (true)
-  auto_update          true | false                       (true)
+  auto_update          true | false                       (false)
   hide_windows         glob filtering the prefix+w picker (unset)
 
 [tmux_management]

@@ -178,7 +178,9 @@ pub fn resolve_cli(
         popup_width: 40,
         popup_height: PopupHeight::Auto(AutoHeight::Auto),
         notifications: true,
-        auto_update: true,
+        // Fork: off by default. Auto-update installs upstream snirt/agenmux
+        // release binaries, which would silently drop this fork's patches.
+        auto_update: false,
         hide_windows: None,
         theme: file.theme.clone().unwrap_or_default(),
         normal: resolved_keys(
@@ -600,7 +602,7 @@ mod tests {
             ("tmux_management.confirm_delete", "true"),
             ("tmux_management.resume_agents", "false"),
             ("tmux_management.undo_history", "20"),
-            ("behavior.auto_update", "true"),
+            ("behavior.auto_update", "false"),
             ("keys.sequence_timeout_ms", "1000"),
         ] {
             let row = effective.iter().find(|row| row.name == name).unwrap();
@@ -642,7 +644,12 @@ mod tests {
             &BTreeMap::new(),
         )
         .unwrap();
-        assert!(default.auto_update && !paused.auto_update);
+        let enabled = resolve(
+            &parse("[behavior]\nauto_update = true").unwrap(),
+            &BTreeMap::new(),
+        )
+        .unwrap();
+        assert!(!default.auto_update && !paused.auto_update && enabled.auto_update);
         assert_eq!(paused.sources["behavior.auto_update"], "file");
         assert!(parse("[behavior]\nauto_update = 'on'").is_err());
         assert_eq!((default.sidebar_width, default.popup_width), (30, 40));

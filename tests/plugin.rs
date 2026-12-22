@@ -2362,8 +2362,9 @@ fn default_header_inherits_tmux_active_border_contrast() {
     // config writer; the cursor may start on the current release.
     let text = || tmux.text(&["capture-pane", "-p", "-t", &pane]);
     assert_success(tmux.bin(&["key", "versions", &client]), "open versions");
-    tmux.wait_for(Duration::from_secs(3), || text().contains("auto-update on"));
-    for expected in ["auto_update = false", "auto_update = true"] {
+    // Fork: auto-update defaults to off, so the first toggle turns it on.
+    tmux.wait_for(Duration::from_secs(3), || text().contains("auto-update off"));
+    for expected in ["auto_update = true", "auto_update = false"] {
         for key in ["up", "up", "up", "enter"] {
             assert_success(tmux.bin(&["key", key, &client]), "toggle auto-update");
         }
