@@ -273,7 +273,7 @@ pub(crate) fn pane_add_record(
     }
     let win = win.to_string();
     if tmux::command(&["display-message", "-p", "-t", &win, "#{session_name}"])
-        .is_ok_and(|session| session.trim() == "pi")
+        .is_ok_and(|session| session_excluded(session.trim()))
     {
         return 0;
     }
@@ -371,6 +371,22 @@ const RENAME_FORMAT: &str = "@agenmux-rename-format";
 /// active, evaluate the window's own format on the pane focused before it.
 // A window-local format the user set is reset to the global one on
 // teardown; save and restore it if anyone sets per-window formats.
+/// Sessions that never get a sidebar: `pi`, plus every name listed in the
+/// global `@agenmux-exclude-sessions` option (comma or space separated), e.g.
+/// a scratchpad session shown inside `display-popup`.
+fn session_excluded(session: &str) -> bool {
+    let list =
+        tmux::command(&["show-option", "-gqv", "@agenmux-exclude-sessions"]).unwrap_or_default();
+    excluded_by(session, &list)
+}
+
+fn excluded_by(session: &str, list: &str) -> bool {
+    session == "pi"
+        || list
+            .split(|c: char| c == ',' || c.is_whitespace())
+            .any(|name| !name.is_empty() && name == session)
+}
+
 fn keep_window_name(win: &str) {
     if tmux::command(&["show-options", "-wqv", "-t", win, RENAME_FORMAT])
         .is_ok_and(|saved| !saved.trim().is_empty())
@@ -739,6 +755,17 @@ pub fn teardown() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn excluded_sessions_come_from_the_option_list() {
+        assert!(excluded_by("pi", ""));
+        assert!(excluded_by("popup", "popup"));
+        assert!(excluded_by("popup", "scratch, popup"));
+        assert!(excluded_by("popup", "scratch popup"));
+        assert!(!excluded_by("0", "popup"));
+        assert!(!excluded_by("pop", "popup"));
+        assert!(!excluded_by("", ",,"));
+    }
 
     #[test]
     fn newest_client_ignores_invalid_rows_and_keeps_the_format_value() {
