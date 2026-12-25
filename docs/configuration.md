@@ -29,6 +29,7 @@ in Rex is kept for later sidebars.
 | `@agenmux-debug` | unset | Trace file path for the next sidebar start; see [Troubleshooting](troubleshooting.md) |
 | `@agenmux-key-toggle` | `off` | Fork only. `on`: the main key closes the sidebar when the current window has one (instead of focusing it) |
 | `@agenmux-focus-on-open` | `on` | Fork only. `off`: opening the sidebar keeps focus on the current pane |
+| `@agenmux-exclude-sessions` | unset | Fork only. Comma- or space-separated session names that never get a sidebar (e.g. `popup`); `pi` is always excluded |
 
 ### Launcher keys
 
