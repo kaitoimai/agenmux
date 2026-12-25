@@ -102,7 +102,11 @@ U update · / search
 
 ### Automatic updates
 
-Auto-update is on by default (`[behavior] auto_update = true`). At most once a
+In this fork (kaitoimai/agenmux) auto-update is **off** by default: it would
+replace the fork's source build with an upstream snirt/agenmux release. Update
+the fork by pulling it and rebuilding (`scripts/install-bin.sh`) instead.
+
+Upstream, auto-update is on by default (`[behavior] auto_update = true`). At most once a
 day, while a sidebar or popup is open, agenmux downloads and verifies the
 newest stable release in the background. Nothing running changes: the header
 shows `↑0.7.1 ready`, and the version picker says `v0.7.1 ready · next start`.

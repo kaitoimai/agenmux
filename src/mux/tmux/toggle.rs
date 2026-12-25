@@ -68,6 +68,20 @@ pub fn run(plugin_dir: &Path, requested_mode: Option<&str>, requested_client: Op
             };
         }
     }
+    // Fork: with @agenmux-key-toggle on, the main launcher closes a sidebar
+    // already open in the client's window instead of focusing it. Closing
+    // tears down every window's sidebar and the daemon, like `q` inside it.
+    if matches!(requested_mode, None | Some("")) && flag_on(&option("@agenmux-key-toggle")) {
+        let client = requested_client
+            .filter(|client| !client.is_empty())
+            .map(str::to_string)
+            .or_else(|| panes::newest_real_client("#{client_name}").ok().flatten());
+        if let Some(client) = client {
+            if client_window(&client).is_some_and(|window| window_has_sidebar(&window)) {
+                return super::keys::send_key("close", Some(&client));
+            }
+        }
+    }
     // A fresh start may switch to a prepared release and re-enter it here.
     let gate = crate::autoupdate::gate(
         plugin_dir,
@@ -375,8 +389,33 @@ fn split(
     {
         return 1;
     }
-    select_sidebar(client.as_deref());
+    // Fork: @agenmux-focus-on-open off leaves focus, and the root key table,
+    // on the pane the launcher was pressed from (sidebars split with -d).
+    if !flag_off(&option("@agenmux-focus-on-open")) {
+        select_sidebar(client.as_deref());
+    }
     0
+}
+
+fn flag_on(value: &str) -> bool {
+    matches!(value.trim(), "on" | "1" | "true" | "yes")
+}
+
+fn flag_off(value: &str) -> bool {
+    matches!(value.trim(), "off" | "0" | "false" | "no")
+}
+
+fn window_has_sidebar(window: &str) -> bool {
+    tmux::lines(&[
+        "list-panes",
+        "-t",
+        window,
+        "-f",
+        panes::IS_SIDEBAR,
+        "-F",
+        "#{pane_id}",
+    ])
+    .is_ok_and(|panes| panes.iter().any(|pane| !pane.is_empty()))
 }
 
 fn window_sidebar_ready(window: &str) -> bool {
@@ -639,6 +678,15 @@ fn cache_height(text: &str) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn fork_flags_default_to_upstream_behavior() {
+        // Unset options keep upstream: the key never closes, opening focuses.
+        assert!(!flag_on("") && !flag_off(""));
+        assert!(flag_on("on") && flag_on("1") && flag_on("true") && flag_on("yes"));
+        assert!(flag_off("off") && flag_off("0") && flag_off("false") && flag_off("no"));
+        assert!(!flag_on("off") && !flag_off("on") && !flag_on("maybe"));
+    }
 
     #[test]
     fn cache_height_counts_rows_subjects_and_sessions() {
